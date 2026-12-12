@@ -62,9 +62,9 @@ flowchart TD
 | Join | Reattach request context to each HTTP response | Parser always knows source, query, request ID, and timing |
 | Normalize | Adapt three source shapes into `marketpulse.product.v1` | Marketplace-specific parsing stays isolated |
 | Quality | Clean, validate, and deduplicate | Invalid products are counted and excluded before scoring |
-| Feature | Attach a seven-day baseline and comparable signals | First live observation is explicitly marked synthetic |
+| Feature | Attach a seven-day baseline and comparable signals | No comparable history gives neutral changes and no rising or breakout label |
 | Score | Compute demand, momentum, competition, economics, and risk | Every component and penalty remains inspectable |
-| Insight | Rank products and build decision-oriented slices | Price gaps are calculated within each query cluster |
+| Insight | Rank products and build decision-oriented slices | Price gaps require matching identity, currency and available offers on distinct marketplaces |
 | Export | Render the same report as JSON, CSV, and Markdown | Output formats share one executive report |
 | State | Stage latest snapshot and bounded history | Manual executions do not persist static data |
 | Delivery | Optionally post to three destinations | Disabled by default; responses are consolidated without losing the report |
@@ -113,7 +113,7 @@ Workflow static data holds three bounded structures:
 |---|---|---:|
 | `marketpulse_latest` | Latest executive report and exports | One snapshot |
 | `marketpulse_runs` | Compact execution summaries | 30 runs |
-| `marketpulse_product_state` | Latest live baseline by product key | 2,000 products |
+| `marketpulse_product_state` | Latest sample per product per UTC day | 9 days per key, 2,000 products |
 | `marketpulse_errors` | Bounded failure events | 50 events |
 
 Static data supports the included demo and a modest single-worker setup. For high-volume or concurrent execution, use a database or n8n Data Table.

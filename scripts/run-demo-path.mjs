@@ -106,7 +106,12 @@ assert.equal(reportBundle.report.data_quality.accepted, 30);
 assert.equal(reportBundle.report.data_quality.rejected, 0);
 assert.ok(reportBundle.report.kpis.high_risk_products >= 1, 'Demo must exercise the high-risk branch');
 assert.equal(reportBundle.report.category_insights.length, 5);
-assert.equal(reportBundle.report.cross_market_gaps.length, 5);
+// Five queries × two variants, one unavailable offer, no variant mixing.
+assert.equal(reportBundle.report.cross_market_gaps.length, 10);
+assert.equal(reportBundle.report.comparison_status.unavailable, 1);
+assert.equal(reportBundle.report.baseline_status.matched, 30);
+assert.deepEqual(api.api_envelope.comparison_status, reportBundle.report.comparison_status);
+assert.ok(reportBundle.report.cross_market_gaps.every(gap => gap.offers.length >= 2));
 assert.ok(reportBundle.report.cross_market_gaps.every((gap) => 'price_gap_signal' in gap));
 assert.ok(reportBundle.report.cross_market_gaps.every((gap) => !('arbitrage_signal' in gap)));
 assert.equal(reportBundle.report.selected_products.length, 12);

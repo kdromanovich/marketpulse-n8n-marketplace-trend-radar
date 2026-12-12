@@ -43,6 +43,15 @@ flowchart TD
 
 The demo branch generates fictional product data and does not call marketplace or delivery endpoints.
 
+## Reproduce the comparison checks
+
+Run `npm test` with Python 3.12 and Node 20+ for offline validation. The tests execute JavaScript directly from the n8n export. Run `node --test scripts/test-comparability.mjs` for just the pricing and history checks.
+
+- A 32 GB drive at 1,000 ₽ and a 128 GB drive at 3,000 ₽ share a query. They generate no comparison. Two matching items at 1,000 ₽ and 1,180 ₽ do trigger the 18% threshold.
+- A scan seven days ago recorded 900 ₽. Yesterday's scan recorded 1,300 ₽. The reference stays 900 ₽. With only yesterday's scan the trend remains unconfirmed.
+
+Read [how offer identity and history are selected](docs/DATA_CONTRACTS.md#interpreting-a-scan). See [sample output](samples/demo-report.json) for the offer keys and coverage counts behind the signals.
+
 ## Scoring model
 
 | Component | Weight |

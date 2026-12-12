@@ -1,7 +1,7 @@
 {
-  "report_id": "radar_mpr_mtq9q2it_u4gwhl",
-  "generated_at": "2026-09-06T20:32:31.311Z",
-  "run_id": "mpr_mtq9q2it_u4gwhl",
+  "report_id": "radar_mpr_mxkqvaxp_z6m7tt",
+  "generated_at": "2026-12-12T18:24:41.257Z",
+  "run_id": "mpr_mxkqvaxp_z6m7tt",
   "mode": "demo",
   "query_count": 5,
   "marketplace_count": 3,
@@ -25,6 +25,7 @@
       "query": "органайзер для кабелей",
       "category": "Home organization",
       "price": 861,
+      "baseline_age_days": 7,
       "rating": 4.9,
       "reviews_count": 1798,
       "opportunity_score": 82.67,
@@ -50,6 +51,7 @@
       "query": "органайзер для кабелей",
       "category": "Home organization",
       "price": 743,
+      "baseline_age_days": 7,
       "rating": 4.9,
       "reviews_count": 3316,
       "opportunity_score": 82.3,
@@ -74,6 +76,7 @@
       "query": "органайзер для кабелей",
       "category": "Home organization",
       "price": 822,
+      "baseline_age_days": 7,
       "rating": 4.9,
       "reviews_count": 2585,
       "opportunity_score": 81.55,
@@ -99,6 +102,7 @@
       "query": "беспроводной мини пылесос",
       "category": "Home appliances",
       "price": 2714,
+      "baseline_age_days": 7,
       "rating": 4.8,
       "reviews_count": 934,
       "opportunity_score": 80.91,
@@ -124,6 +128,7 @@
       "query": "беспроводной мини пылесос",
       "category": "Home appliances",
       "price": 2341,
+      "baseline_age_days": 7,
       "rating": 4.8,
       "reviews_count": 1723,
       "opportunity_score": 80.71,
@@ -149,6 +154,7 @@
       "query": "беспроводной мини пылесос",
       "category": "Home appliances",
       "price": 2590,
+      "baseline_age_days": 7,
       "rating": 4.8,
       "reviews_count": 1343,
       "opportunity_score": 79.8,
@@ -174,6 +180,7 @@
       "query": "лампа закат",
       "category": "Lighting",
       "price": 1515,
+      "baseline_age_days": 7,
       "rating": 4.7,
       "reviews_count": 570,
       "opportunity_score": 75.71,
@@ -198,6 +205,7 @@
       "query": "лампа закат",
       "category": "Lighting",
       "price": 1307,
+      "baseline_age_days": 7,
       "rating": 4.7,
       "reviews_count": 1050,
       "opportunity_score": 74.44,
@@ -222,6 +230,7 @@
       "query": "лампа закат",
       "category": "Lighting",
       "price": 1446,
+      "baseline_age_days": 7,
       "rating": 4.7,
       "reviews_count": 819,
       "opportunity_score": 74.18,
@@ -245,6 +254,7 @@
       "query": "термопринтер наклеек",
       "category": "Office electronics",
       "price": 3093,
+      "baseline_age_days": 7,
       "rating": 4.8,
       "reviews_count": 873,
       "opportunity_score": 73.77,
@@ -269,6 +279,7 @@
       "query": "термопринтер наклеек",
       "category": "Office electronics",
       "price": 3586,
+      "baseline_age_days": 7,
       "rating": 4.8,
       "reviews_count": 474,
       "opportunity_score": 73.46,
@@ -293,6 +304,7 @@
       "query": "дорожная косметичка",
       "category": "Travel accessories",
       "price": 1297,
+      "baseline_age_days": 7,
       "rating": 4.6,
       "reviews_count": 1229,
       "opportunity_score": 72.71,
@@ -317,6 +329,7 @@
       "query": "термопринтер наклеек",
       "category": "Office electronics",
       "price": 3422,
+      "baseline_age_days": 7,
       "rating": 4.8,
       "reviews_count": 681,
       "opportunity_score": 72.68,
@@ -341,6 +354,7 @@
       "query": "дорожная косметичка",
       "category": "Travel accessories",
       "price": 1119,
+      "baseline_age_days": 7,
       "rating": 4.6,
       "reviews_count": 2266,
       "opportunity_score": 71.77,
@@ -365,6 +379,7 @@
       "query": "дорожная косметичка",
       "category": "Travel accessories",
       "price": 1238,
+      "baseline_age_days": 7,
       "rating": 4.6,
       "reviews_count": 1766,
       "opportunity_score": 71.34,
@@ -439,9 +454,94 @@
       "best_score": 75.71
     }
   ],
+  "comparison_status": {
+    "unidentified": 0,
+    "unavailable": 1,
+    "single_market_groups": 0,
+    "compared_groups": 10
+  },
   "cross_market_gaps": [
     {
+      "query": "дорожная косметичка",
+      "match_method": "model_variant_pack",
+      "currency": "RUB",
+      "offers": [
+        {
+          "marketplace": "wildberries",
+          "product_key": "wildberries:WB-10401",
+          "price": 805
+        },
+        {
+          "marketplace": "ozon",
+          "product_key": "ozon:OZ-10411",
+          "price": 891
+        },
+        {
+          "marketplace": "yandex_market",
+          "product_key": "yandex_market:YM-10421",
+          "price": 934
+        }
+      ],
+      "marketplaces_covered": 3,
+      "min_price": 805,
+      "max_price": 934,
+      "price_spread_percent": 16.02,
+      "best_marketplace": "yandex_market",
+      "best_product_key": "yandex_market:YM-10421",
+      "best_score": 49.62,
+      "price_gap_signal": false
+    },
+    {
+      "query": "беспроводной мини пылесос",
+      "match_method": "model_variant_pack",
+      "currency": "RUB",
+      "offers": [
+        {
+          "marketplace": "wildberries",
+          "product_key": "wildberries:WB-10001",
+          "price": 1685
+        },
+        {
+          "marketplace": "ozon",
+          "product_key": "ozon:OZ-10011",
+          "price": 1865
+        },
+        {
+          "marketplace": "yandex_market",
+          "product_key": "yandex_market:YM-10021",
+          "price": 1954
+        }
+      ],
+      "marketplaces_covered": 3,
+      "min_price": 1685,
+      "max_price": 1954,
+      "price_spread_percent": 15.96,
+      "best_marketplace": "wildberries",
+      "best_product_key": "wildberries:WB-10001",
+      "best_score": 60.12,
+      "price_gap_signal": false
+    },
+    {
       "query": "термопринтер наклеек",
+      "match_method": "model_variant_pack",
+      "currency": "RUB",
+      "offers": [
+        {
+          "marketplace": "wildberries",
+          "product_key": "wildberries:WB-10300",
+          "price": 3093
+        },
+        {
+          "marketplace": "ozon",
+          "product_key": "ozon:OZ-10310",
+          "price": 3422
+        },
+        {
+          "marketplace": "yandex_market",
+          "product_key": "yandex_market:YM-10320",
+          "price": 3586
+        }
+      ],
       "marketplaces_covered": 3,
       "min_price": 3093,
       "max_price": 3586,
@@ -452,7 +552,56 @@
       "price_gap_signal": false
     },
     {
+      "query": "термопринтер наклеек",
+      "match_method": "model_variant_pack",
+      "currency": "RUB",
+      "offers": [
+        {
+          "marketplace": "wildberries",
+          "product_key": "wildberries:WB-10301",
+          "price": 2227
+        },
+        {
+          "marketplace": "ozon",
+          "product_key": "ozon:OZ-10311",
+          "price": 2464
+        },
+        {
+          "marketplace": "yandex_market",
+          "product_key": "yandex_market:YM-10321",
+          "price": 2582
+        }
+      ],
+      "marketplaces_covered": 3,
+      "min_price": 2227,
+      "max_price": 2582,
+      "price_spread_percent": 15.94,
+      "best_marketplace": "wildberries",
+      "best_product_key": "wildberries:WB-10301",
+      "best_score": 52.55,
+      "price_gap_signal": false
+    },
+    {
       "query": "беспроводной мини пылесос",
+      "match_method": "model_variant_pack",
+      "currency": "RUB",
+      "offers": [
+        {
+          "marketplace": "wildberries",
+          "product_key": "wildberries:WB-10000",
+          "price": 2341
+        },
+        {
+          "marketplace": "ozon",
+          "product_key": "ozon:OZ-10010",
+          "price": 2590
+        },
+        {
+          "marketplace": "yandex_market",
+          "product_key": "yandex_market:YM-10020",
+          "price": 2714
+        }
+      ],
       "marketplaces_covered": 3,
       "min_price": 2341,
       "max_price": 2714,
@@ -464,6 +613,25 @@
     },
     {
       "query": "лампа закат",
+      "match_method": "model_variant_pack",
+      "currency": "RUB",
+      "offers": [
+        {
+          "marketplace": "wildberries",
+          "product_key": "wildberries:WB-10200",
+          "price": 1307
+        },
+        {
+          "marketplace": "ozon",
+          "product_key": "ozon:OZ-10210",
+          "price": 1446
+        },
+        {
+          "marketplace": "yandex_market",
+          "product_key": "yandex_market:YM-10220",
+          "price": 1515
+        }
+      ],
       "marketplaces_covered": 3,
       "min_price": 1307,
       "max_price": 1515,
@@ -475,6 +643,25 @@
     },
     {
       "query": "дорожная косметичка",
+      "match_method": "model_variant_pack",
+      "currency": "RUB",
+      "offers": [
+        {
+          "marketplace": "wildberries",
+          "product_key": "wildberries:WB-10400",
+          "price": 1119
+        },
+        {
+          "marketplace": "ozon",
+          "product_key": "ozon:OZ-10410",
+          "price": 1238
+        },
+        {
+          "marketplace": "yandex_market",
+          "product_key": "yandex_market:YM-10420",
+          "price": 1297
+        }
+      ],
       "marketplaces_covered": 3,
       "min_price": 1119,
       "max_price": 1297,
@@ -486,6 +673,55 @@
     },
     {
       "query": "органайзер для кабелей",
+      "match_method": "model_variant_pack",
+      "currency": "RUB",
+      "offers": [
+        {
+          "marketplace": "wildberries",
+          "product_key": "wildberries:WB-10101",
+          "price": 535
+        },
+        {
+          "marketplace": "ozon",
+          "product_key": "ozon:OZ-10111",
+          "price": 592
+        },
+        {
+          "marketplace": "yandex_market",
+          "product_key": "yandex_market:YM-10121",
+          "price": 620
+        }
+      ],
+      "marketplaces_covered": 3,
+      "min_price": 535,
+      "max_price": 620,
+      "price_spread_percent": 15.89,
+      "best_marketplace": "wildberries",
+      "best_product_key": "wildberries:WB-10101",
+      "best_score": 63.56,
+      "price_gap_signal": false
+    },
+    {
+      "query": "органайзер для кабелей",
+      "match_method": "model_variant_pack",
+      "currency": "RUB",
+      "offers": [
+        {
+          "marketplace": "wildberries",
+          "product_key": "wildberries:WB-10100",
+          "price": 743
+        },
+        {
+          "marketplace": "ozon",
+          "product_key": "ozon:OZ-10110",
+          "price": 822
+        },
+        {
+          "marketplace": "yandex_market",
+          "product_key": "yandex_market:YM-10120",
+          "price": 861
+        }
+      ],
       "marketplaces_covered": 3,
       "min_price": 743,
       "max_price": 861,
@@ -493,6 +729,31 @@
       "best_marketplace": "yandex_market",
       "best_product_key": "yandex_market:YM-10120",
       "best_score": 82.67,
+      "price_gap_signal": false
+    },
+    {
+      "query": "лампа закат",
+      "match_method": "model_variant_pack",
+      "currency": "RUB",
+      "offers": [
+        {
+          "marketplace": "wildberries",
+          "product_key": "wildberries:WB-10201",
+          "price": 941
+        },
+        {
+          "marketplace": "ozon",
+          "product_key": "ozon:OZ-10211",
+          "price": 1041
+        }
+      ],
+      "marketplaces_covered": 2,
+      "min_price": 941,
+      "max_price": 1041,
+      "price_spread_percent": 10.63,
+      "best_marketplace": "ozon",
+      "best_product_key": "ozon:OZ-10211",
+      "best_score": 51.78,
       "price_gap_signal": false
     }
   ],
@@ -656,7 +917,10 @@
   },
   "baseline_status": {
     "stored_products": 0,
-    "strategy": "deterministic_7_day_demo"
+    "strategy": "deterministic_7_day_demo",
+    "tolerance_hours": 12,
+    "matched": 30,
+    "missing": 0
   },
   "model": {
     "name": "marketpulse_opportunity_v1",

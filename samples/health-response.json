@@ -1,8 +1,8 @@
 {
   "success": true,
-  "generated_at": "2026-09-06T20:32:31.316Z",
+  "generated_at": "2026-12-12T18:24:41.263Z",
   "overall_status": "healthy",
-  "latest_snapshot_at": "2026-09-06T20:32:31.311Z",
+  "latest_snapshot_at": "2026-12-12T18:24:41.257Z",
   "snapshot_age_hours": 0,
   "source_health": [
     {
@@ -34,9 +34,9 @@
   "historical_products": 0,
   "recent_error_count": 1,
   "latest_error": {
-    "occurred_at": "2026-09-06T20:32:31.316Z",
+    "occurred_at": "2026-12-12T18:24:41.263Z",
     "last_node": "Demo Node",
     "error_name": "FixtureError",
-    "error_message": "Synthetic failure used by repository tests"
+    "error_message": "Synthetic test failure"
   }
 }

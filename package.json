@@ -7,7 +7,7 @@
     "validate": "python3 scripts/validate_workflow.py",
     "check:code": "node scripts/check-code-syntax.mjs",
     "demo": "node scripts/run-demo-path.mjs",
-    "test": "python3 -m unittest discover -s tests -v && node scripts/check-code-syntax.mjs && node scripts/run-demo-path.mjs"
+    "test": "python3 -m unittest discover -s tests -v && node scripts/check-code-syntax.mjs && node scripts/run-demo-path.mjs && node --test scripts/test-comparability.mjs"
   },
   "engines": {
     "node": ">=20"

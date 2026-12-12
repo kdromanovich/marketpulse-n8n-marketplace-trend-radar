@@ -129,15 +129,26 @@ Key sections:
 | `kpis` | Aggregate score, margin, stages, risks, and source success |
 | `top_opportunities` | Ranked, compact product records |
 | `category_insights` | Category averages and leaders |
-| `cross_market_gaps` | Query-level price comparison; not exact SKU matching |
+| `cross_market_gaps` | Price spreads for matched trade items, with per-market offer keys and prices |
 | `selected_products` | Selection constrained by category and marketplace |
 | `source_health` | Per-source request and record counts |
 | `data_quality` | Accepted, rejected, and duplicate counts |
-| `baseline_status` | History strategy and stored-key count |
+| `baseline_status` | History policy, count of stored keys, matched and missing products |
+| `comparison_status` | Unidentified and unavailable offer counts, single-market and compared group counts |
 | `model` | Model name and weights |
 | `request_log` | Bounded live-request records |
 
 The committed full example is [demo-report.json](../samples/demo-report.json).
+
+## Interpreting a scan
+
+A live product can only enter the price comparison with a valid GTIN-8, GTIN-12, GTIN-13 or GTIN-14 (checksum required) or a complete brand, model, variant and positive integer pack size. Invalid GTINs are excluded. Reported pack sizes must agree even for a GTIN match. A missing size only matches another missing size within the same GTIN. The model fallback requires explicit identity fields in the adapter response. Preserve GTINs as strings, including leading zeroes. Currency must match. Query text and title similarity never establish identity. Upstream stock and identifier quality still matter. A missing availability field follows existing adapter defaults.
+
+Within an identity group, take the lowest available price from each marketplace. A signal requires at least two marketplaces and a spread of 18% or more relative to the minimum. Each result exposes `match_method`, `currency` and the underlying `offers`. Shipping and promotions are outside this metric. Consumers relying on one row per search query should migrate to the offer list. The demo now produces ten groups across five queries.
+
+Keep up to nine daily observations per product and evict the least recently seen keys above 2,000. Select the sample closest to seven days ago within 12 hours and from the same query. Missing, stale or legacy snapshots without query provenance yield `baseline_age_days: null`, zero historical changes and neutral momentum. Such products cannot earn a rising or breakout label. Display the coverage counts with any trend report. A new live installation typically needs a week of successful daily scans to acquire coverage.
+
+Static data is intended for a single workflow with serialized scans. Concurrent writers can overwrite changes. For larger deployments use a durable time-series table keyed by product, query and capture time.
 
 ## Fresh scan response
 

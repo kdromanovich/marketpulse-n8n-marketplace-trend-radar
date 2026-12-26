@@ -37,7 +37,7 @@ The first run scores 30 synthetic offers. The second passes [fictional HTTP resp
 | Low competition | 14% | 9.0888 |
 | Field completeness | 8% | 8.0000 |
 
-The sum is 68.2764. This fixture has zero risk penalty. The rounded score clears the `rising` threshold of 68 and the item has a comparable baseline. [Read the assumptions](docs/DATA_CONTRACTS.md#scoring-and-interpretation) before changing the rules. Review counts and order fields are proxies. Purchase costs and rates are assumed. The score has no measured predictive accuracy for sales or profit.
+The sum is 68.2764. This fixture has zero risk penalty. The unrounded score clears the `rising` threshold of 68 and the item has a comparable baseline. [Read the assumptions](docs/DATA_CONTRACTS.md#scoring-and-interpretation) before changing the rules. Review counts and order fields are proxies. Purchase costs and rates are assumed. The score has no measured predictive accuracy for sales or profit.
 
 ## Inspect a complete run
 

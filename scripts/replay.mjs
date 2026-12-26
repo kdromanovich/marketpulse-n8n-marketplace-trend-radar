@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 export const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const workflowPath = path.join(projectRoot, 'workflows', 'marketpulse-marketplace-opportunity-radar.json');
 export const workflow = JSON.parse(fs.readFileSync(workflowPath, 'utf8'));
+// Leave the last parameter (URL) undefined, matching the n8n task runner.
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 // Fixed synthetic timestamps and suffixes make sample exports reproducible.
 export const fixtureTime = Date.parse('2026-12-10T08:00:00Z');
@@ -36,7 +37,7 @@ export function replay({ time = fixtureTime, variables = {}, staticData = {} } =
         last: () => selected[selected.length - 1],
       };
     };
-    const fn = new AsyncFunction('$json', '$input', '$getWorkflowStaticData', '$', '$vars', '$env', 'Date', 'Math', code);
+    const fn = new AsyncFunction('$json', '$input', '$getWorkflowStaticData', '$', '$vars', '$env', 'Date', 'Math', 'URL', code);
     const result = await fn(
       json,
       { all: () => items, first: () => items[0], last: () => items[items.length - 1] },

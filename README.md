@@ -65,4 +65,6 @@ Tests also use Python 3.12. They cover comparable identities, stock, malformed p
 
 Import the inactive [workflow](workflows/marketpulse-marketplace-opportunity-radar.json) for the manual example. Manual, scheduled and API runs default to synthetic data. External delivery requires a nonempty live report and explicit configuration. Real use needs authorized data sources, verified regional responses and durable storage for concurrent workers. See [Setup](docs/SETUP.md).
 
+For live delivery, use HTTPS endpoints with dotted ASCII DNS names. The [validation test](tests/data-quality.test.mjs) checks all required destinations before collection without assuming the n8n runner provides a global `URL`. Enforce outbound network restrictions separately.
+
 [MIT license](LICENSE)

@@ -16,6 +16,21 @@ const snapshot = (products, extra = {}) => ({
   at, responses: [{ source: 'ozon', query: 'USB drives', statusCode: 200, products, ...extra }],
 });
 
+test('delivery endpoints validate without the URL global before collection', async () => {
+  const { runOne } = replay({ variables });
+  const policy = await runOne('Config · Build Runtime Policy', {
+    trigger_type: 'api', demo_mode: false, request_payload: { sources: ['ozon'] },
+  });
+  const validate = () => runOne('Config · Validate Scan Request', policy);
+  assert.equal(policy.context.config.integrations.enabled, true);
+  await validate();
+  for (const value of ['http://warehouse.example', 'https://user@warehouse.example',
+    'https://warehouse..example/', 'https://warehouse.example:99999', 'https://127.0.0.1/']) {
+    policy.context.config.integrations.warehouse_webhook_url = value;
+    await assert.rejects(validate(), /warehouse_webhook_url/);
+  }
+});
+
 test('manual and API demos cannot activate delivery or carry runtime endpoint values', async () => {
   const { runOne, analyze, condition } = replay({ variables });
   const api = await runOne('Context · API Scan Request', { body: {} });

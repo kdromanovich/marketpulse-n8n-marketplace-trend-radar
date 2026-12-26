@@ -1,10 +1,11 @@
 # MarketPulse Marketplace Radar
 
-**Generated:** 2026-12-12T18:24:41.257Z
-**Mode:** demo
-**Products analyzed:** 30
-**Average opportunity score:** 63.09
-**Breakout / rising:** 5 / 10
+**Generated** 2026-12-10T08:00:00.000Z
+**Mode** demo (synthetic)
+**Economics** uses assumed costs and rates.
+**Products analyzed** 30
+**Average opportunity score** 63.09
+**Breakout / rising** 5 / 10
 
 ## Top opportunities
 

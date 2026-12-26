@@ -1,10 +1,11 @@
 {
+  "fixture_origin": "synthetic_http_responses",
   "context": {
     "trigger_type": "manual",
-    "requested_at": "2026-12-12T18:24:41.244Z",
+    "requested_at": "2026-12-10T08:00:00.000Z",
     "request_meta": {},
     "config": {
-      "workflow_version": "1.1.0",
+      "workflow_version": "1.2.0",
       "demo_mode": false,
       "locale": "ru-RU",
       "currency": "RUB",
@@ -25,7 +26,7 @@
         "request_timeout_ms": 25000,
         "request_batch_size": 1,
         "request_batch_interval_ms": 1200,
-        "user_agent": "MarketPulseBot/1.1 (+https://github.com/kdromanovich/marketpulse-n8n-marketplace-trend-radar)",
+        "user_agent": "MarketPulseBot/1.2 (+https://github.com/kdromanovich/marketpulse-n8n-marketplace-trend-radar)",
         "destination_id": "<SET_WB_DESTINATION_ID>"
       },
       "quality": {
@@ -91,8 +92,8 @@
         "warehouse_webhook_url": "https://example.invalid/marketpulse/upsert"
       }
     },
-    "run_id": "mpr_mxkqvaxp_z6m7tt",
-    "validated_at": "2026-12-12T18:24:41.245Z",
+    "run_id": "mpr_mxh9o8w0_4fzzzx",
+    "validated_at": "2026-12-10T08:00:00.000Z",
     "expected_requests": 15
   },
   "collection_mode": "live",
@@ -102,6 +103,14 @@
       "model": null,
       "variant": null,
       "pack_size": null,
+      "seller_count": null,
+      "sales_30d_proxy": null,
+      "sales_proxy_method": "missing",
+      "delivery_days": null,
+      "in_stock": true,
+      "sponsored": null,
+      "currency": "RUB",
+      "currency_method": "market_default",
       "raw_source": "wildberries",
       "marketplace": "wildberries",
       "query": "беспроводной мини пылесос",
@@ -112,18 +121,12 @@
       "seller_name": null,
       "price": 2490,
       "old_price": 3190,
-      "currency": "RUB",
       "rating": 4.8,
       "reviews_count": 120,
-      "seller_count": 1,
       "current_rank": 1,
-      "sales_30d_proxy": 120,
-      "delivery_days": 0,
-      "in_stock": true,
-      "sponsored": false,
       "url": "https://www.wildberries.ru/catalog/11001/detail.aspx",
       "image_url": null,
-      "captured_at": "2026-12-12T18:24:41.261Z",
+      "captured_at": "2026-12-10T08:00:00.000Z",
       "raw_payload": {
         "id": 11001,
         "name": "Demo vacuum",
@@ -139,6 +142,14 @@
       "model": null,
       "variant": null,
       "pack_size": null,
+      "seller_count": null,
+      "sales_30d_proxy": null,
+      "sales_proxy_method": "missing",
+      "delivery_days": null,
+      "in_stock": true,
+      "sponsored": null,
+      "currency": "RUB",
+      "currency_method": "market_default",
       "raw_source": "ozon",
       "marketplace": "ozon",
       "query": "беспроводной мини пылесос",
@@ -149,18 +160,12 @@
       "seller_name": null,
       "price": 890,
       "old_price": 1090,
-      "currency": "RUB",
       "rating": 4.7,
       "reviews_count": 85,
-      "seller_count": 1,
       "current_rank": 1,
-      "sales_30d_proxy": 85,
-      "delivery_days": 0,
-      "in_stock": true,
-      "sponsored": false,
       "url": "https://www.ozon.ru/search/?text=%D0%B1%D0%B5%D1%81%D0%BF%D1%80%D0%BE%D0%B2%D0%BE%D0%B4%D0%BD%D0%BE%D0%B9%20%D0%BC%D0%B8%D0%BD%D0%B8%20%D0%BF%D1%8B%D0%BB%D0%B5%D1%81%D0%BE%D1%81",
       "image_url": null,
-      "captured_at": "2026-12-12T18:24:41.261Z",
+      "captured_at": "2026-12-10T08:00:00.000Z",
       "raw_payload": {
         "sku": "OZ-22001",
         "title": "Demo organizer",
@@ -176,6 +181,14 @@
       "model": null,
       "variant": null,
       "pack_size": null,
+      "seller_count": null,
+      "sales_30d_proxy": null,
+      "sales_proxy_method": "missing",
+      "delivery_days": null,
+      "in_stock": null,
+      "sponsored": null,
+      "currency": "RUB",
+      "currency_method": "reported",
       "raw_source": "yandex_market",
       "marketplace": "yandex_market",
       "query": "беспроводной мини пылесос",
@@ -185,19 +198,13 @@
       "brand": null,
       "seller_name": null,
       "price": 1490,
-      "old_price": 1490,
-      "currency": "RUB",
+      "old_price": null,
       "rating": 4.6,
       "reviews_count": 64,
-      "seller_count": 1,
       "current_rank": 1,
-      "sales_30d_proxy": 64,
-      "delivery_days": 0,
-      "in_stock": true,
-      "sponsored": false,
       "url": "https://market.yandex.ru/search?text=%D0%B1%D0%B5%D1%81%D0%BF%D1%80%D0%BE%D0%B2%D0%BE%D0%B4%D0%BD%D0%BE%D0%B9%20%D0%BC%D0%B8%D0%BD%D0%B8%20%D0%BF%D1%8B%D0%BB%D0%B5%D1%81%D0%BE%D1%81",
       "image_url": null,
-      "captured_at": "2026-12-12T18:24:41.262Z",
+      "captured_at": "2026-12-10T08:00:00.000Z",
       "raw_payload": {
         "sku": "YM-33001",
         "name": "Demo lamp",
@@ -219,7 +226,7 @@
       "successful_requests": 1,
       "failed_requests": 0,
       "records": 1,
-      "health": "healthy"
+      "health": "degraded"
     },
     {
       "source": "ozon",
@@ -227,7 +234,7 @@
       "successful_requests": 1,
       "failed_requests": 0,
       "records": 1,
-      "health": "healthy"
+      "health": "degraded"
     },
     {
       "source": "yandex_market",
@@ -235,12 +242,12 @@
       "successful_requests": 1,
       "failed_requests": 0,
       "records": 1,
-      "health": "healthy"
+      "health": "degraded"
     }
   ],
   "request_log": [
     {
-      "request_id": "mpr_mxkqvaxp_z6m7tt_req_001",
+      "request_id": "mpr_mxh9o8w0_4fzzzx_req_001",
       "source": "wildberries",
       "query": "беспроводной мини пылесос",
       "status_code": 200,
@@ -250,7 +257,7 @@
       "error": null
     },
     {
-      "request_id": "mpr_mxkqvaxp_z6m7tt_req_002",
+      "request_id": "mpr_mxh9o8w0_4fzzzx_req_002",
       "source": "ozon",
       "query": "беспроводной мини пылесос",
       "status_code": 200,
@@ -260,11 +267,11 @@
       "error": null
     },
     {
-      "request_id": "mpr_mxkqvaxp_z6m7tt_req_003",
+      "request_id": "mpr_mxh9o8w0_4fzzzx_req_003",
       "source": "yandex_market",
       "query": "беспроводной мини пылесос",
       "status_code": 200,
-      "duration_ms": 1,
+      "duration_ms": 0,
       "records": 1,
       "successful": true,
       "error": null

@@ -1,0 +1,24 @@
+{
+  "result": "pass",
+  "data_origin": "synthetic",
+  "code_nodes_executed": 37,
+  "demo_offers": 30,
+  "accepted_products": 30,
+  "high_risk_products": 1,
+  "breakout_products": 5,
+  "rising_products": 10,
+  "average_score": 63.09,
+  "median_score": 67.45,
+  "selected_products": 12,
+  "live_parser_fixture_products": 3
+}
+Synthetic parser replay | three snapshots | no network
+2026-12-03 | 3 parsed, 0 rejected, 1 duplicates, 2 unique
+2026-12-09 | 1 parsed, 0 rejected, 0 duplicates, 1 unique
+2026-12-10 | 5 parsed, 1 rejected, 1 duplicates, 3 unique
+S-64 | same query, 7 days | rank 2 to 1 | 2 new reviews/day
+Weighted points | {"demand":26.0676,"momentum":16.54,"economics":8.58,"low_competition":9.0888,"data_quality":8}
+Risk penalty 0 | score 68.28 | rising
+Confirmed same-item spread | 18%
+Source health | ozon degraded, wildberries degraded
+S-128 missing fields | rating, reviews_count, seller_count, sales_30d_proxy, in_stock

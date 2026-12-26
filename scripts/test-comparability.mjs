@@ -92,8 +92,8 @@ test('same model needs matching variant, brand and explicit pack size', () => {
 });
 
 test('source adapters retain identity and respect zero inventory', () => {
-  const inputs = [{json:{context,request:{source:'wildberries',query:a.query},body:{products:[{name:a.title,id:1,gtin13:'4006381333931',priceU:100000,totalQuantity:0}]}}},
-    {json:{context,request:{source:'ozon',query:a.query},body:{products:[{title:a.title,sku:2,gtin:'4006381333931',price:800}]}}}];
+  const inputs = [{json:{context,statusCode:200,request:{source:'wildberries',query:a.query},body:{products:[{name:a.title,id:1,gtin13:'4006381333931',priceU:100000,currency:'RUB',totalQuantity:0}]}}},
+    {json:{context,statusCode:200,request:{source:'ozon',query:a.query},body:{products:[{title:a.title,sku:2,gtin:'4006381333931',price:800,currency:'RUB',available:true}]}}}];
   const raw = run('Collect · Parse Live Marketplace Responses', {}, {}, inputs).raw_products;
   assert.equal(raw[0].in_stock, false);
   assert.equal(raw[0].gtin, raw[1].gtin);

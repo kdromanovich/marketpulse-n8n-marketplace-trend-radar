@@ -1,0 +1,59 @@
+{
+  "origin": "Fictional responses for two parser branches. No marketplace was contacted.",
+  "snapshots": [
+    {
+      "at": "2026-12-03T08:00:00Z",
+      "responses": [
+        {
+          "source": "ozon", "query": "USB drives", "statusCode": 200,
+          "products": [
+            {"sku": "S-32", "title": "Demo drive 32 GB", "price": 600, "currency": "RUB", "available": true},
+            {"sku": "S-64", "title": "Demo drive 64 GB", "price": 1200, "currency": "RUB", "available": true, "rating": 4.7, "reviewsCount": 70, "ordersCount": 100, "sellerCount": 8, "gtin": "4006381333931"}
+          ]
+        },
+        {
+          "source": "ozon", "query": "Flash storage", "statusCode": 200,
+          "products": [
+            {"sku": "S-64", "title": "Demo drive 64 GB", "price": 1200, "currency": "RUB", "available": true, "rating": 4.7, "reviewsCount": 70, "ordersCount": 100, "sellerCount": 8, "gtin": "4006381333931"}
+          ]
+        }
+      ]
+    },
+    {
+      "at": "2026-12-09T08:00:00Z",
+      "responses": [
+        {
+          "source": "ozon", "query": "USB drives", "statusCode": 200,
+          "products": [
+            {"sku": "S-64", "title": "Demo drive 64 GB", "price": 1100, "currency": "RUB", "available": true, "reviewsCount": 83, "ordersCount": 128}
+          ]
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T08:00:00Z",
+      "responses": [
+        {
+          "source": "ozon", "query": "USB drives", "statusCode": 200,
+          "products": [
+            {"sku": "S-64", "title": "Demo drive 64 GB", "price": "1 000,00 ₽", "currency": "RUB", "available": true, "rating": 4.8, "reviewsCount": 84, "ordersCount": 130, "sellerCount": 6, "gtin": "4006381333931"},
+            {"sku": "S-64", "title": "Demo drive 64 GB", "price": 1000, "currency": "RUB"},
+            {"sku": "S-128", "title": "Demo drive 128 GB", "price": 3000, "currency": "RUB"},
+            {"sku": "BAD", "title": "Invalid price range", "price": "200-300", "currency": "RUB"}
+          ]
+        },
+        {
+          "source": "wildberries", "query": "USB drives", "statusCode": 200,
+          "products": [
+            {"id": 640, "name": "Demo drive 64 GB", "salePriceU": 118000, "currency": "RUB", "totalQuantity": 3, "feedbacks": 30, "reviewRating": 4.6, "ordersCount": 25, "gtin13": "4006381333931"}
+          ]
+        },
+        {"source": "ozon", "query": "Storage", "statusCode": 200, "products": []},
+        {
+          "source": "wildberries", "query": "Storage", "statusCode": 503,
+          "products": [{"id": 999, "name": "Ignore failed page", "salePriceU": 99900}]
+        }
+      ]
+    }
+  ]
+}

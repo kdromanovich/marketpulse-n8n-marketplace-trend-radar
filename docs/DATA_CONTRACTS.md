@@ -1,214 +1,91 @@
 # Data contracts
 
-Field names are stable inside the workflow even when a marketplace adapter changes. Examples below are shortened; complete fictional outputs are in [`samples/`](../samples/).
-
 ## Scan request
 
-`POST /webhook/marketpulse-scan`
+`POST /webhook/marketpulse-scan` accepts a JSON object through Header Auth. The [sample request](../samples/scan-request.json) uses demo mode.
 
-```json
-{
-  "demo_mode": true,
-  "queries": ["органайзер для кабелей"],
-  "sources": ["wildberries", "ozon", "yandex_market"],
-  "max_results_per_query": 20
-}
-```
+| Field | Rule |
+| --- | --- |
+| `demo_mode` | Boolean, defaults to true. Live API collection requires explicit false |
+| `queries` | One to ten nonempty strings up to 120 characters. Trim, normalize to NFC and deduplicate |
+| `sources` | Nonempty subset of `wildberries`, `ozon` and `yandex_market`. Unknown values fail validation |
+| `max_results_per_query` | Integer from 5 to 50, default 20 per source and query |
 
-| Field | Type | Rules |
-|---|---|---|
-| `demo_mode` | boolean | Only literal `true` enables demo for an API request |
-| `queries` | string[] | Trimmed, deduplicated, maximum 10, each maximum 120 characters |
-| `sources` | string[] | Filtered to `wildberries`, `ozon`, `yandex_market` |
-| `max_results_per_query` | number | Clamped to 5–50 |
+Query keys use NFC, trimmed edges and a single internal space before deduplication. Omitted queries and sources use the configured defaults. The endpoint constructs source URLs internally. Callers cannot override delivery endpoints, cost assumptions or weights. The execution context holds a run ID, timestamp, trigger type, policy and optional request metadata.
 
-Raw URLs, delivery destinations, weights, and credentials are not accepted from the request body.
+## Source observations
 
-## Execution context
+The HTTP node returns text. The parser checks negative acknowledgements after decoding JSON and before collecting candidates. A failed response contributes zero products and a failed request. A successful empty response still lowers source health. The parser accepts a ruble suffix on major-unit prices only. A value such as `1 000 ₽` cannot become a review count, rating or minor-unit price.
 
-```json
-{
-  "context": {
-    "trigger_type": "api",
-    "requested_at": "2026-09-06T20:00:00.000Z",
-    "run_id": "mpr_example",
-    "request_meta": {
-      "request_id": "demo-request-001",
-      "caller": "api-request"
-    },
-    "config": {}
-  }
-}
-```
+Only successful HTTP 2xx items with an explicit status and no transport error enter parsing. Wildberries prices use integer minor units divided by 100. The other adapters read JSON or structured script data and accept numeric prices or localized decimal text such as `"1 000,00 ₽"`. A malformed price fails the quality gate. HTTP failures and empty pages remain in the request and health summaries.
 
-Header-derived metadata is stripped of control characters and length-bounded. `config` is built inside the trusted configuration node.
+| Field | Interpretation |
+| --- | --- |
+| `product_key` | Marketplace and SKU joined by a colon |
+| `query`, `current_rank` | Position within this query's parsed candidates. Storefront layout can differ |
+| `price`, `old_price` | RUB. Current price from 150 through 150,000 with at most two decimals before normalization. Wildberries minor-unit prices must be integers |
+| `currency_method` | `reported`, `market_default` or `synthetic`. The same field determines code and provenance. Conflicting or malformed declared codes fail validation. Assumed currency cannot establish a spread. A provider name cannot mark a live row as synthetic |
+| `rating`, `reviews_count`, `seller_count` | Nullable observations. Zero is a measured value |
+| `sales_30d_proxy` | Legacy field name. A reported `salesCount` or `ordersCount` value, a synthetic count or null. The source period is unverified |
+| `sales_proxy_method` | Source field name, `missing` or `demo_orders`. Reviews never populate this field |
+| `in_stock` | True, false or null. Lack of evidence prevents price comparison and shortlist selection |
+| `data_completeness` | Fraction present among SKU, title, price, rating, reviews, rank, seller count, sales proxy, stock and URL |
+| `missing_fields` | Names of missing completeness inputs |
 
-## Canonical product: `marketpulse.product.v1`
+The [parser example](../samples/live-parser-fixture-output.json) contains synthetic HTTP responses. Its `collection_mode` identifies the adapter branch. The default 30-offer [report](../samples/demo-report.json) uses direct synthetic generation. The additional [three-snapshot input](../samples/synthetic-observations.json) uses a simulated clock.
 
-```json
-{
-  "marketplace": "ozon",
-  "query": "органайзер для кабелей",
-  "category": "Home organization",
-  "sku": "OZ-10110",
-  "product_key": "ozon:OZ-10110",
-  "title": "Модульный органайзер для кабелей, набор 20 штук",
-  "brand": "UrbanKit",
-  "seller_name": "Demo Seller",
-  "price": 822,
-  "old_price": 1011,
-  "currency": "RUB",
-  "rating": 4.9,
-  "reviews_count": 2585,
-  "seller_count": 16,
-  "current_rank": 9,
-  "sales_30d_proxy": 1325,
-  "delivery_days": 1,
-  "in_stock": true,
-  "sponsored": false,
-  "captured_at": "2026-09-06T20:00:00.000Z",
-  "source_confidence": 0.82,
-  "data_completeness": 1
-}
-```
+## Deduplication and history
 
-`sales_30d_proxy` is intentionally labeled as a proxy. A source adapter also records `sales_proxy_method` so downstream consumers know how the value was inferred.
+Select the most complete offer for each marketplace/SKU. Ties use query text, then rank and a stable comparison of commercial fields. The ranked set contains each SKU once. Its `query_observations` retain one sample per query, so a different winning query does not erase earlier ranks.
 
-## Engine outputs
+The baseline must match marketplace, SKU and query. Select the nearest observation to seven days ago within ±12 hours, preferring the newer one on an exact tie. A missing baseline yields neutral changes, momentum 50 and no `rising` or `breakout` label. Review growth requires both counts. Sales growth requires a positive baseline and a comparable proxy method. `review_comparable` and `sales_comparable` indicate whether a change was measured. A neutral feature can also mean evidence was unavailable.
 
-Each engine returns a dictionary keyed by `product_key`.
+## Scoring and interpretation
 
-```json
-{
-  "demand_by_key": {
-    "ozon:OZ-10110": {
-      "demand_score": 84.2,
-      "momentum_score": 78.4,
-      "components": {
-        "position": 95.6,
-        "rating": 93.3,
-        "review_base": 85.3,
-        "sales_proxy": 84.4,
-        "velocity": 70.1
-      }
-    }
-  }
-}
-```
+The model is `marketpulse_opportunity_v2`. Its components range from 0 to 100.
 
-Equivalent maps exist for `competition_by_key`, `economics_by_key`, and `risk_by_key`.
+| Component | Weight | Inputs |
+| --- | ---: | --- |
+| Demand | 0.36 | Position 28%, rating 15%, review base 15%, sales proxy 24%, review velocity 18% |
+| Momentum | 0.20 | Rank improvement 45%, sales proxy growth 40%, review velocity 15% |
+| Unit economics | 0.22 | Score 50 at the target margin. Each margin percentage point changes it by 2.2 |
+| Low competition | 0.14 | 100 minus a competition index from seller count, review base, sponsorship and discount |
+| Quality | 0.08 | 100 times field completeness |
 
-## Scored product
+Unknown rating, review count, sales proxy and competition inputs receive a neutral component of 50. Missing observations remain null in the underlying product. `weighted_points` exposes each contribution. Subtract `risk_penalty`, clamp to 0–100 and round to two decimals. Stage comparisons use the unrounded score. Flags include low completeness, stock uncertainty, steep discounts and configured keyword rules.
 
-```json
-{
-  "product_key": "ozon:OZ-10110",
-  "opportunity_score": 81.55,
-  "trend_stage": "breakout",
-  "recommendation": "Source samples and launch a controlled test",
-  "score_explanation": [
-    "accelerating demand",
-    "healthy estimated margin"
-  ],
-  "demand": {},
-  "competition": {},
-  "economics": {},
-  "risk": {}
-}
-```
+A non-high-risk product with confirmed stock, completeness ≥ 0.75 and a valid baseline can reach `rising` at 68 or `breakout` at 80 with momentum ≥ 65. Other labels are `crowded`, `watch` or `avoid`. The shortlist requires the same stock, completeness and risk checks and an eligible stage, capped at 12 products, three per category and five per marketplace.
 
-Stages are `breakout`, `rising`, `watch`, `crowded`, or `avoid`. A high risk can prevent a strong raw score from becoming `breakout` or `rising`.
+The default purchase cost assumption is 38% of price. Synthetic offers can override it. The model also subtracts assumed commission, logistics, advertising, return loss and taxes. The report publishes the rates in `model.economics_assumptions`. Treat suggested test budgets and margins as hypothetical inputs. The fixture does not establish commercial performance.
 
-## Executive report
+## Cross-market prices
 
-Key sections:
+Compare confirmed in-stock offers for the same currency, using a checksum-valid GTIN-8, GTIN-12, GTIN-13 or GTIN-14 and consistent pack size, or a complete brand/model/variant/pack identity when no GTIN is supplied. Invalid GTINs are excluded. GTIN and pack size accept digit strings or positive safe integers. Invalid arrays, objects and booleans cannot be coerced into a match. All GTIN aliases must agree after zero-padding to 14 digits. Pack-size aliases must agree numerically. Availability labels must be strings. A sold-out or discontinued label, explicit `available=false` or zero quantity overrides any positive signal. Unrecognized labels and invalid types make availability unknown. Preserve leading zeros. A missing pack size matches only another missing size under the same GTIN. Similar titles or a shared query cannot establish identity.
 
-| Field | Meaning |
-|---|---|
-| `report_id`, `run_id`, `generated_at`, `mode` | Traceability |
-| `kpis` | Aggregate score, margin, stages, risks, and source success |
-| `top_opportunities` | Ranked, compact product records |
-| `category_insights` | Category averages and leaders |
-| `cross_market_gaps` | Price spreads for matched trade items, with per-market offer keys and prices |
-| `selected_products` | Selection constrained by category and marketplace |
-| `source_health` | Per-source request and record counts |
-| `data_quality` | Accepted, rejected, and duplicate counts |
-| `baseline_status` | History policy, count of stored keys, matched and missing products |
-| `comparison_status` | Unidentified and unavailable offer counts, single-market and compared group counts |
-| `model` | Model name and weights |
-| `request_log` | Bounded live-request records |
+Use the cheapest eligible offer per marketplace. Report `(max − min) / min × 100` across at least two markets. `price_gap_signal` activates at 18% using integer minor units. Availability, fees and fulfillment restrictions still need verification.
 
-The committed full example is [demo-report.json](../samples/demo-report.json).
+## Delivery acknowledgements
 
-## Interpreting a scan
+If `status` is present, the adapter accepts `ok`, `success`, `succeeded`, `accepted` or `completed`, plus the action-specific values below. Case and outer whitespace are ignored. Other statuses fail confirmation. A status alone never authorizes an action. Any supplied `statusCode` or `status_code` must be an integer from 200 to 299. An error message or nonempty `errors` array or object vetoes confirmation.
 
-A live product can only enter the price comparison with a valid GTIN-8, GTIN-12, GTIN-13 or GTIN-14 (checksum required) or a complete brand, model, variant and positive integer pack size. Invalid GTINs are excluded. Reported pack sizes must agree even for a GTIN match. A missing size only matches another missing size within the same GTIN. The model fallback requires explicit identity fields in the adapter response. Preserve GTINs as strings, including leading zeroes. Currency must match. Query text and title similarity never establish identity. Upstream stock and identifier quality still matter. A missing availability field follows existing adapter defaults.
+To confirm a reply, every supplied decision field must agree. Only boolean `true` is valid for `ok`, `success`, `accepted` and `approved`. Only boolean `false` is valid for `rejected` and `failed`. Strings such as `"false"` cannot substitute for booleans. The same rule applies to supported `data`, `result` and object-valued `body` envelopes, up to eight objects in total. Unrecognized boolean fields in a receipt require an adapter. Keep unrelated metadata inside a separate metadata object. Flags alone do not replace the evidence required below. Catalog rows may also use the observation flags `available`, `sponsored`, `isAdvert`, `isAdv` and `isPromoted`. These fields are not delivery receipts. The local replay sends the parser a JSON string, matching the HTTP node’s text mode.
 
-Within an identity group, take the lowest available price from each marketplace. A signal requires at least two marketplaces and a spread of 18% or more relative to the minimum. Each result exposes `match_method`, `currency` and the underlying `offers`. Shipping and promotions are outside this metric. Consumers relying on one row per search query should migrate to the offer list. The demo now produces ten groups across five queries.
+Delivery responses may also report `sent` or `stored`. Search payloads and product candidates use only the common statuses. A failed candidate invalidates the response, including a Wildberries product row with an error indicator. When a listing and its `offer` or `offers` object repeat fields, compare their evidence. A negative `available` flag or zero quantity anywhere prevents a spread. Model and variant aliases must agree after text normalization.
 
-Keep up to nine daily observations per product and evict the least recently seen keys above 2,000. Select the sample closest to seven days ago within 12 hours and from the same query. Missing, stale or legacy snapshots without query provenance yield `baseline_age_days: null`, zero historical changes and neutral momentum. Such products cannot earn a rising or breakout label. Display the coverage counts with any trend report. A new live installation typically needs a week of successful daily scans to acquire coverage.
+The three HTTP branches return `*_attempted` and `*_status` per channel. A transport error counts as an attempt with `failed`. A bare 2xx result is `unconfirmed`. A missing result is `missing`. An `accepted` result requires 2xx plus the channel receipt.
 
-Static data is intended for a single workflow with serialized scans. Concurrent writers can overwrite changes. For larger deployments use a durable time-series table keyed by product, query and capture time.
+- Telegram requires `ok=true` and a positive integer `result.message_id`.
+- Slack must return the text `ok`.
+- The warehouse adapter must return `success=true` and the original `report_id`.
 
-## Fresh scan response
+Acceptance alone does not prove eventual persistence or human receipt. Skipped delivery has its own mode and reason.
 
-The scan API returns the JSON envelope plus delivery and persistence status:
+## Outputs
 
-```json
-{
-  "success": true,
-  "report_id": "radar_mpr_example",
-  "generated_at": "2026-09-06T20:00:00.000Z",
-  "mode": "demo",
-  "kpis": {},
-  "opportunities": [],
-  "categories": [],
-  "cross_market_gaps": [],
-  "selected_products": [],
-  "source_health": [],
-  "data_quality": {},
-  "delivery": {
-    "mode": "skipped",
-    "reason": "demo_mode"
-  },
-  "persistence": {
-    "snapshot_staged": true,
-    "durable_persistence_expected": true
-  }
-}
-```
+The [fresh scan response](../samples/demo-api-response.json) carries ranked opportunities, categories, matched spreads, shortlist, coverage, weights, assumptions and delivery metadata. `complete` means all sources produced rows for their requested searches. `partial` flags source gaps. `no_data` means there are no accepted products. Score and margin aggregates are null for an empty set and the fresh API response reports `success: false`.
 
-For a manual n8n test, `durable_persistence_expected` is `false`. For a successful production trigger or webhook execution, it is `true`.
+The [CSV](../samples/demo-opportunities.csv) exports up to 15 offers. Missing values are empty. Text beginning with a spreadsheet formula indicator receives an apostrophe prefix. The [digest](../samples/demo-digest.md) summarizes up to ten opportunities.
 
-## Latest snapshot response
-
-Before a durable snapshot exists:
-
-```json
-{
-  "success": false,
-  "generated_at": "2026-09-06T20:00:00.000Z",
-  "message": "No MarketPulse snapshot exists. Run the demo or a live scan first."
-}
-```
-
-Afterward, `success` is `true`, `snapshot_age_minutes` is included, and `report` contains the latest API envelope.
-
-## Health response
-
-```json
-{
-  "success": true,
-  "generated_at": "2026-09-06T20:00:00.000Z",
-  "overall_status": "healthy",
-  "latest_snapshot_at": "2026-09-06T19:55:00.000Z",
-  "snapshot_age_hours": 0.08,
-  "source_health": [],
-  "retained_runs": 5,
-  "historical_products": 420,
-  "recent_error_count": 0,
-  "latest_error": null
-}
-```
-
-Possible states are `unknown`, `healthy`, `degraded`, and `stale`. If present, `latest_error` contains only timestamp, last node, error name, and a bounded message; execution URLs and references are excluded.
+- `GET /webhook/marketpulse-opportunities` retrieves the current live snapshot. Add `?mode=demo` for the separate synthetic result. Missing snapshots return `success: false`.
+- `GET /webhook/marketpulse-health` supports the same selector. The [sample](../samples/health-response.json) shows the synthetic mode. Health is unknown before a snapshot, stale after 30 hours and degraded for missing or incomplete source results. The bounded error feed is shared across modes.
+- `POST /webhook/marketpulse-failure-intake` records clipped workflow, execution, node and error names. The health response omits execution references, URLs and raw error messages.

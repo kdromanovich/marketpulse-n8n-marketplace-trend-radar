@@ -2,9 +2,9 @@
 
 ## System boundary
 
-MarketPulse is one importable n8n workflow with four independent trigger surfaces. The manual trigger is a network-free demonstration. The schedule and on-demand scan can collect live storefront responses. Two read APIs expose the latest committed snapshot and its health, while a fourth protected webhook accepts failure events.
+MarketPulse is one importable n8n workflow with manual, scheduled and authenticated API triggers. The manual trigger is a network-free demonstration. Scheduled and on-demand runs also default to synthetic data. Live adapters require explicit opt-in. Two read APIs expose the latest committed snapshot and its health, while a fourth protected webhook accepts failure events.
 
-The workflow has 77 nodes: 10 canvas notes, 37 Code nodes, 13 Merge nodes, 4 HTTP Request nodes, 4 Webhook nodes, 3 Respond to Webhook nodes, 3 If nodes, 1 Manual Trigger, 1 Schedule Trigger, and 1 No Operation terminal.
+The 77-node export includes 37 Code nodes and 13 Merge nodes. The local tests exercise all Code nodes.
 
 ## Processing topology
 
@@ -67,7 +67,7 @@ flowchart TD
 | Insight | Rank products and build decision-oriented slices | Price gaps require matching identity, currency and available offers on distinct marketplaces |
 | Export | Render the same report as JSON, CSV, and Markdown | Output formats share one executive report |
 | State | Stage latest snapshot and bounded history | Manual executions do not persist static data |
-| Delivery | Optionally post to three destinations | Disabled by default; responses are consolidated without losing the report |
+| Delivery | Optionally post to three destinations | Disabled in demos and empty runs. Responses are consolidated without losing the report |
 | Observe | Expose freshness and accept failure events | Health output omits execution URLs and internal references |
 
 ## Live collection sequence
@@ -88,48 +88,27 @@ sequenceDiagram
 
 ## Scoring fan-out and join
 
-The engineered product array fans out to four independent Code nodes:
-
-1. Demand and momentum.
-2. Competitive pressure.
-3. Unit economics.
-4. Risk and compliance.
-
-Each branch returns a dictionary keyed by `marketplace:sku`. Position-based Merge nodes then assemble the dictionaries with the unchanged product base. This avoids multiplying product items at every scoring branch and keeps join behavior deterministic.
-
-The opportunity score is:
-
-\[
-0.36D + 0.20M + 0.22E + 0.14(100-C) + 0.08Q - R
-\]
-
-where \(D\) is demand, \(M\) momentum, \(E\) economics, \(C\) competition, \(Q\) data completeness, and \(R\) the risk penalty. All values are bounded to 0–100 before the final clamp.
+Demand and momentum, competition, unit economics and risk run in four branches. Each returns one dictionary keyed by `marketplace:sku`. Position-based merges restore a single envelope. The ranker, category map, price comparisons and constrained shortlist all read that envelope. The [contract](DATA_CONTRACTS.md#scoring-and-interpretation) documents weights, missing signals and risk penalties.
 
 ## State model
 
-Workflow static data holds three bounded structures:
+| Workflow static data key | Purpose | Bound |
+| --- | --- | --- |
+| `marketpulse_latest` / `marketpulse_demo_latest` | Latest report and exports in each mode | One per mode |
+| `marketpulse_runs` / `marketpulse_demo_runs` | Run summaries | 30 per mode |
+| `marketpulse_product_state` | Live rank and commercial observations | 2,000 products, nine observed UTC days per key and ten queries per day |
+| `marketpulse_errors` | Shared failure intake | 50 events |
 
-| Key | Contents | Bound |
-|---|---|---:|
-| `marketpulse_latest` | Latest executive report and exports | One snapshot |
-| `marketpulse_runs` | Compact execution summaries | 30 runs |
-| `marketpulse_product_state` | Latest sample per product per UTC day | 9 days per key, 2,000 products |
-| `marketpulse_errors` | Bounded failure events | 50 events |
+A later-finishing older snapshot cannot replace a newer report in the same in-memory store. Rank history keeps the newest observation within a query and UTC day. Demo observations never enter live history. A static data object does not coordinate concurrent executions. Use a transactional database for larger catalogs or overlapping writers.
 
-Static data supports the included demo and a modest single-worker setup. For high-volume or concurrent execution, use a database or n8n Data Table.
+## Failure boundaries
 
-## Trust boundaries
+- Validation rejects malformed modes, unknown sources, invalid limits and unavailable required configuration before collection.
+- Only usable HTTP 2xx responses enter parsing. Empty or unsuccessful inputs affect source health. The request duration includes queue and batch processing time.
+- A partial result exposes the coverage gap. An empty set has no average score and cannot trigger delivery.
+- Delivery requires a nonempty live result, explicit enablement and configured HTTPS destinations. The delivery summary separates transport attempts, errors and [channel acknowledgements](DATA_CONTRACTS.md#delivery-acknowledgements). Downstream persistence still needs independent verification.
+- Health output omits raw error text and execution references. Protect all intake endpoints and retain only necessary execution data.
 
-- Untrusted: webhook body, headers, marketplace responses, and failure-intake payloads.
-- Trusted after validation: allow-listed source names, generated collection URLs, scoring policy, and runtime delivery destinations.
-- Secret-bearing: Header Auth credentials and optional delivery runtime values. Configure these in n8n rather than in the workflow file.
+## Offline reproduction
 
-## Failure behavior
-
-- Non-2xx collection responses continue to the parser and appear in `request_log` and `source_health`.
-- Network-level HTTP failures use regular-output continuation so other source items can still be evaluated.
-- Invalid requests fail before collection.
-- Delivery cannot be enabled with placeholder or non-HTTPS values.
-- Delivery response consolidation retrieves the staged report explicitly if HTTP outputs contain only response fields.
-- Read APIs return a clear `success: false` result until a production-triggered snapshot exists.
-- Failure intake is an optional protected ingestion endpoint; it is not a substitute for a separately configured native n8n Error Workflow.
+`scripts/replay.mjs` executes the checked-in JavaScript with in-memory static data, scripted responses, a fixed clock and repeatable run IDs. It simulates the joins explicitly and evaluates selected routing conditions. The 30-offer run exercises every Code node. `scripts/replay-snapshots.mjs` feeds three synthetic snapshots through the parser and the same scoring pipeline. The replay does not run the n8n scheduler, network nodes, credentials, callbacks or durable static storage.

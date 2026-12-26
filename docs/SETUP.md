@@ -1,51 +1,32 @@
 # Setup
 
-## Requirements
+## Offline checks
 
-- Target workflow runtime: n8n self-hosted 2.17.5.
-- No community nodes.
-- No credentials for the manual demo.
-- Node.js 20+ and Python 3.10+ only if you want to run repository checks locally.
+From the repository root with Node.js 22+, npm and Python 3.12, run
 
-## 1. Import
-
-In n8n, import:
-
-```text
-workflows/marketpulse-marketplace-opportunity-radar.json
+```sh
+npm run --silent demo
+npm test
 ```
 
-The workflow is inactive after import. Its canvas nodes use phase prefixes such as `Collect ·`, `Normalize ·`, and `Score ·` to organize the processing stages.
+The repository uses standard libraries only. The [expected output](demo.txt) contains 30 synthetic offers followed by a separate three-snapshot replay. To regenerate the checked-in examples, run `node scripts/run-demo-path.mjs --write-samples`. The sample clock and ID suffix are fixed in the runner. n8n executions use their own timestamps.
 
-## 2. Run the demo
+## Import in n8n
 
-1. Open `Trigger · Run Demo`.
-2. Start a test execution.
-3. Inspect the executive report and three export branches.
+Import [the workflow](../workflows/marketpulse-marketplace-opportunity-radar.json), keep it inactive and open **Trigger · Run Demo**. Inspect the executive report and three export branches. The default 30 offers produce five breakout labels, ten rising labels, one high-risk item and twelve selected products. All values are synthetic.
 
-Expected fixture result:
+The export targets the n8n version in [the manifest](../workflow-manifest.json). Confirm import, node versions, merge behavior and credentials in an isolated instance. The local tests are independent of n8n.
 
-| Output | Expected |
-|---|---:|
-| Raw offers | 30 |
-| Accepted products | 30 |
-| Breakout | 5 |
-| Rising | 10 |
-| High risk | 1 |
-| Selected products | 12 |
+## Protect the webhooks
 
-The demo makes no HTTP requests. Timestamps and run IDs change, while product values and scores remain stable.
-
-## 3. Protect the webhooks
-
-The webhook nodes use `headerAuth`. Create an n8n **Header Auth** credential, for example:
+The webhook nodes use `headerAuth`. Create an n8n **Header Auth** credential using a dedicated header.
 
 ```text
 Header name: X-MarketPulse-Key
 Header value: <a long random secret>
 ```
 
-Assign it to all four webhook nodes:
+Assign it to these four nodes.
 
 - `Trigger · On-Demand Scan API`
 - `Trigger · Latest Opportunities API`
@@ -54,52 +35,24 @@ Assign it to all four webhook nodes:
 
 You may use separate credentials for administrative endpoints. Never place the value in the workflow JSON, documentation, curl history, screenshots, or Git commits.
 
-## 4. Persist a demo snapshot
+## Persist a demo snapshot
 
-n8n workflow static data is not saved after a manual test. To test durable state without calling marketplaces:
+After checking that `MARKETPULSE_SCHEDULE_LIVE` and `MARKETPULSE_ENABLE_DELIVERY` are unset, activate only in an isolated instance. Manual tests use temporary state. Submit the [demo request](../samples/scan-request.json) to `POST /webhook/marketpulse-scan` with JSON content type and the configured auth header. Use an HTTP client with protected credential storage.
 
-1. Assign webhook credentials.
-2. Activate the workflow.
-3. Send the sample request to the production webhook URL.
+Check `GET /webhook/marketpulse-opportunities?mode=demo` and `GET /webhook/marketpulse-health?mode=demo` with the same authentication. Removing `?mode=demo` selects live state. Until a live snapshot exists, the live opportunities endpoint returns `success: false`.
 
-```bash
-curl --fail-with-body \
-  --request POST \
-  --header 'Content-Type: application/json' \
-  --header 'X-MarketPulse-Key: <secret>' \
-  --data @samples/scan-request.json \
-  'https://<n8n-host>/webhook/marketpulse-scan'
-```
+## Optional collection
 
-Then query:
+Scheduled runs default to a synthetic scan at 08:00 in Europe/Moscow. Live operation has two independent switches.
 
-```bash
-curl --fail-with-body \
-  --header 'X-MarketPulse-Key: <secret>' \
-  'https://<n8n-host>/webhook/marketpulse-opportunities'
-```
+- Set `MARKETPULSE_SCHEDULE_LIVE=true` for the scheduled path.
+- Send the literal JSON boolean `"demo_mode": false` for an authenticated API request.
 
-The response should include `success: true` and the latest API envelope.
+Before using either, verify data access permission, regional response shapes, request volume, fee assumptions and retention. Use approved feeds where necessary. The storefront adapters may stop working when HTML or API formats change. The workflow accepts only its three named sources. Wildberries live scans require `MARKETPULSE_WB_DESTINATION_ID`. Keep this regional value outside the export.
 
-## 5. Configure live collection
+## Optional delivery
 
-The schedule branch and an API request with `demo_mode: false` enter live collection. Do not activate this path until you have:
-
-- confirm marketplace terms and allowed use;
-- test current response shapes in your region;
-- confirmed the destination/region configuration;
-- confirm request volume and timeout policy;
-- confirm the source mappings, scoring assumptions, and delivery settings.
-
-The workflow accepts only three source names and constructs URLs internally. It does not accept an arbitrary URL from the webhook body.
-
-Set `MARKETPULSE_WB_DESTINATION_ID` as an n8n Variable or permitted environment variable before enabling Wildberries live collection. Keep the operational destination identifier out of the workflow JSON.
-
-The default schedule is `0 8 * * *` in `Europe/Moscow`. Adjust it in n8n if required.
-
-## 6. Configure optional delivery
-
-Delivery is disabled unless `MARKETPULSE_ENABLE_DELIVERY` resolves to `true`, `1`, `yes`, or `on` and all required values pass validation:
+Leave delivery disabled for local work. A live nonempty report can reach external integrations only when `MARKETPULSE_ENABLE_DELIVERY` is explicitly enabled and all four values are configured.
 
 ```text
 MARKETPULSE_TELEGRAM_API_URL
@@ -108,26 +61,6 @@ MARKETPULSE_SLACK_WEBHOOK_URL
 MARKETPULSE_WAREHOUSE_WEBHOOK_URL
 ```
 
-The configuration node tries self-hosted environment values first and n8n Variables second. Environment access from Code nodes depends on your n8n security policy; n8n Variables may depend on edition and instance configuration. Missing access is handled safely and leaves delivery disabled.
+Runtime configuration reads permitted environment values before n8n Variables. Availability depends on the installation. Endpoints may contain credentials and appear in execution data. Use credential-backed nodes and restricted execution logs before any sensitive deployment. Keep all secrets out of the JSON export, screenshots and commits. The demo mode ignores these values.
 
-For a production deployment, prefer secret-manager-injected environment values or replace the delivery HTTP nodes with credential-backed native/custom nodes. Do not commit a real Telegram URL, chat ID, Slack webhook, or warehouse endpoint. The placeholders in the export deliberately fail validation when delivery is enabled.
-
-## 7. Failure intake
-
-`POST /webhook/marketpulse-failure-intake` accepts a failure-shaped payload, clips identifiers and text, removes control characters, excludes execution URLs, and retains at most 50 events.
-
-It is an optional integration point. If you need automatic n8n execution-error handling, create a separate Error Workflow with an Error Trigger and send a minimal failure event to this endpoint or directly to your observability stack.
-
-## 8. Pre-activation checklist
-
-- [ ] Workflow imported without missing node types.
-- [ ] Manual demo completed with expected counts.
-- [ ] Header Auth assigned to every webhook.
-- [ ] Production webhook URL tested with `demo_mode: true`.
-- [ ] Latest and health endpoints return the expected responses.
-- [ ] Live collectors tested separately against current responses.
-- [ ] Request policy approved for every marketplace.
-- [ ] Cost, fee, tax, return, and margin assumptions calibrated.
-- [ ] Delivery remains disabled or uses trusted runtime secrets.
-- [ ] Execution-data retention and privacy settings configured.
-- [ ] A separate n8n Error Workflow configured if automatic error capture is required.
+A separate protected `POST /webhook/marketpulse-failure-intake` can record a compact error summary. It requires an upstream failure reporter. The workflow does not install a global error handler.

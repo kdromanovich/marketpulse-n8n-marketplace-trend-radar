@@ -1,94 +1,68 @@
-# MarketPulse — Multi-Marketplace Product Opportunity Radar
+# MarketPulse
 
 [![Workflow checks](https://github.com/kdromanovich/marketpulse-n8n-marketplace-trend-radar/actions/workflows/validate.yml/badge.svg)](https://github.com/kdromanovich/marketpulse-n8n-marketplace-trend-radar/actions/workflows/validate.yml)
 
-[Русская версия](README_RU.md) · [Architecture](docs/ARCHITECTURE.md) · [Setup](docs/SETUP.md) · [Data contracts](docs/DATA_CONTRACTS.md)
+[По-русски](README_RU.md) · [Demo output](docs/demo.txt) · [n8n export](workflows/marketpulse-marketplace-opportunity-radar.json) · [Architecture](docs/ARCHITECTURE.md) · [Contracts](docs/DATA_CONTRACTS.md) · [Setup](docs/SETUP.md)
 
-An n8n workflow that collects marketplace search results, converts different source formats into one product model, calculates product-opportunity scores, and prepares JSON, CSV, and Markdown reports.
+**A 64 GB drive moves up one position. Did demand change, or did the search query change?**
 
-## What the workflow does
+MarketPulse ranks product offers, keeps a separate rank history for each query and explains the points behind each result. It compares prices only for matching items with confirmed stock and currency. The n8n workflow includes adapters for Wildberries, Ozon and Yandex Market formats.
 
-- accepts manual, scheduled, and API-triggered scans;
-- processes Wildberries, Ozon, and Yandex Market result formats;
-- normalizes products, categories, prices, ratings, reviews, and seller data;
-- compares current results with stored snapshots;
-- calculates demand, momentum, competition, unit-economics, and data-quality components;
-- applies commercial-risk penalties;
-- ranks products and category opportunities;
-- creates JSON, CSV, and Markdown output;
-- optionally sends results to Telegram, Slack, or a warehouse endpoint;
-- exposes authenticated endpoints for scans, results, health, and failure intake.
+## Replay three snapshots
 
-## Architecture
+Use Node.js 22+ with npm from the repository root. No dependencies, credentials or network requests are required.
+
+```sh
+npm run --silent demo
+```
+
+The first run scores 30 synthetic offers. The second passes [fictional HTTP responses](samples/synthetic-observations.json) through the collection parser and scoring nodes. Both use a simulated clock. **All included data is synthetic.** No live marketplace measurements are claimed.
+
+| Observation in the second run | Processing decision |
+| --- | --- |
+| One SKU at rank 1 for “Flash storage” and rank 2 for “USB drives” | Keep both ranks and score the SKU once |
+| Another snapshot arrives one day before evaluation | Select the same-query observation seven days back |
+| 70 reviews become 84 | Compute two additional reviews per day |
+| Matched offers at ₽1,000 and ₽1,180 | Report an 18% spread |
+| Another item has no stock data | Preserve `null` and exclude it from price comparisons |
+| HTTP 503 contains a convincing product row | Discard the body and report the source problem |
+
+### Why S-64 scored 68.28
+
+| Component | Weight | Points in the fixture |
+| --- | ---: | ---: |
+| Demand | 36% | 26.0676 |
+| Momentum | 20% | 16.5400 |
+| Estimated unit economics | 22% | 8.5800 |
+| Low competition | 14% | 9.0888 |
+| Field completeness | 8% | 8.0000 |
+
+The sum is 68.2764. This fixture has zero risk penalty. The rounded score clears the `rising` threshold of 68 and the item has a comparable baseline. [Read the assumptions](docs/DATA_CONTRACTS.md#scoring-and-interpretation) before changing the rules. Review counts and order fields are proxies. Purchase costs and rates are assumed. The score has no measured predictive accuracy for sales or profit.
+
+## Inspect a complete run
+
+[JSON report](samples/demo-report.json) · [CSV](samples/demo-opportunities.csv) · [Markdown digest](samples/demo-digest.md) · [API response](samples/demo-api-response.json) · [Health](samples/health-response.json)
 
 ```mermaid
-flowchart TD
-    A["Manual · Schedule · API"] --> B["Configuration"]
-    B --> C{"Demo or live scan"}
-    C -->|Demo| D["Generated product data"]
-    C -->|Live| E["Marketplace collectors"]
-    D --> F["Unified product model"]
-    E --> F
-    F --> G["Scoring and ranking"]
-    G --> H["JSON · CSV · Markdown"]
-    H --> I["Snapshot and delivery"]
+flowchart LR
+    A["Synthetic offers or adapter responses"] --> B["Validate and group by SKU"]
+    B --> C["Query-specific history"]
+    C --> D["Score and list missing fields"]
+    D --> E["Compare like-for-like items"]
+    E --> F["JSON, CSV and Markdown"]
+    F --> G["Separate demo and live snapshots"]
 ```
 
-## Quick demo
+The [adapter tests](tests/provider-contracts.test.mjs) exercise all three sources. Currency conflicts and fractional minor units fail validation before scoring. The run mode controls synthetic provenance. A failed JSON response is rejected even inside HTTP 200 text. Currency suffixes belong only on major-unit prices. Conflicting GTINs and out-of-stock labels rule out a price comparison. Repeated spaces are normalized before creating search requests. Delivery logs distinguish an attempted request from a provider acknowledgement. A conflicting flag such as `rejected=true`, an unknown boolean control, a nonempty error map or a non-2xx code vetoes confirmation.
 
-1. Import [`workflows/marketpulse-marketplace-opportunity-radar.json`](workflows/marketpulse-marketplace-opportunity-radar.json) into n8n.
-2. Open `Trigger · Run Demo`.
-3. Execute the workflow.
-4. Inspect the report, Markdown digest, CSV output, and staged snapshot nodes.
+## Verify or integrate
 
-The demo branch generates fictional product data and does not call marketplace or delivery endpoints.
-
-## Reproduce the comparison checks
-
-Run `npm test` with Python 3.12 and Node 20+ for offline validation. The tests execute JavaScript directly from the n8n export. Run `node --test scripts/test-comparability.mjs` for just the pricing and history checks.
-
-- A 32 GB drive at 1,000 ₽ and a 128 GB drive at 3,000 ₽ share a query. They generate no comparison. Two matching items at 1,000 ₽ and 1,180 ₽ do trigger the 18% threshold.
-- A scan seven days ago recorded 900 ₽. Yesterday's scan recorded 1,300 ₽. The reference stays 900 ₽. With only yesterday's scan the trend remains unconfirmed.
-
-Read [how offer identity and history are selected](docs/DATA_CONTRACTS.md#interpreting-a-scan). See [sample output](samples/demo-report.json) for the offer keys and coverage counts behind the signals.
-
-## Scoring model
-
-| Component | Weight |
-| --- | ---: |
-| Demand | 36% |
-| Momentum | 20% |
-| Unit economics | 22% |
-| Low competition | 14% |
-| Data quality | 8% |
-
-Risk penalties are applied after the weighted score. Thresholds and commercial assumptions are configured in `Config · Build Runtime Policy`.
-
-## API endpoints
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `POST` | `/webhook/marketpulse-scan` | Start a scan |
-| `GET` | `/webhook/marketpulse-opportunities` | Return the latest snapshot |
-| `GET` | `/webhook/marketpulse-health` | Return workflow health information |
-| `POST` | `/webhook/marketpulse-failure-intake` | Accept a failure event |
-
-All webhook nodes use Header Auth. Add your own n8n credential after import.
-
-## Configuration
-
-Use [SETUP.md](docs/SETUP.md) to configure sources, query lists, scoring assumptions, delivery channels, and webhook authentication. Source response formats can change, so collector mappings should be checked before scheduled use.
-
-## Repository structure
-
-```text
-workflows/       n8n workflow file
-samples/         example requests and generated reports
-docs/            architecture, setup, and data contracts
-scripts/         local workflow checks
-tests/           automated tests
+```sh
+npm test
 ```
 
-## License
+Tests also use Python 3.12. They cover comparable identities, stock, malformed prices, duplicate ordering, missing signals, source failures, history retention and isolation of demo state. The local runner executes exported JavaScript, selected conditions and explicit joins. It does not start n8n or validate current storefronts.
 
-MIT — see [LICENSE](LICENSE).
+Import the inactive [workflow](workflows/marketpulse-marketplace-opportunity-radar.json) for the manual example. Manual, scheduled and API runs default to synthetic data. External delivery requires a nonempty live report and explicit configuration. Real use needs authorized data sources, verified regional responses and durable storage for concurrent workers. See [Setup](docs/SETUP.md).
+
+[MIT license](LICENSE)
